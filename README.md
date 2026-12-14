@@ -1,5 +1,7 @@
 # Personal Agent
 
+[English](README.en.md) | 简体中文
+
 > 本地优先、记忆可审计、能真正调用工具办事的通用个人 Agent。
 
 **状态：早期原型 + 公开设计阶段。**

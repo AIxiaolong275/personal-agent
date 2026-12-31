@@ -26,7 +26,7 @@ Personal Agent is a local-first long-term memory system. Decisions, constraints,
 
 What ships today (Beta): the DSH plugin `dsh-pa-memory`, the stdio MCP server `pa-memory-mcp`, and the shared core `pa-memory-core`. Automatic outbound redaction and privacy tiers are still on the roadmap; the real boundaries are listed under [Compatibility and limitations](#compatibility-and-limitations).
 
-[Quick Start](#quick-start) · [Why](#why-personal-agent) · [Features](#features) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Privacy and Data](#privacy-and-data) · [FAQ](#faq) · [Development](#development) · [Roadmap](#roadmap)
+[Quick Start](#quick-start) · [Why](#why-personal-agent) · [Features](#features) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Privacy and Data](#privacy-and-data) · [FAQ](#faq) · [Development](#development) · [Roadmap](#roadmap) · [Community](#community)
 
 ---
 
@@ -320,6 +320,16 @@ The memory module is in Beta. Priorities (full list in [`TODO.md`](TODO.md)):
 - **P0**: automatic privacy redaction and three privacy tiers, old-store sensitive-data scanning; long-horizon real-usage tuning.
 - **P1**: plugin governance (scenario-based prompt/tool trimming), path-decoupled project spaces, low-cost prechecks and dedupe on top of `dsh-schedule`, cross-client session/project routing.
 - **P2**: objective behavior supervision with a three-state mode lock, lightweight DSH overlay widgets.
+
+---
+
+## Community
+
+Join the Personal Agent co-creation group to report issues, share counterexamples, or discuss next steps.
+
+![Personal Agent community QR code](assets/community-qr-2027-01-07.png)
+
+> This QR code is valid for 7 days, until 2027-01-07. If it has expired, open an [issue](https://github.com/AIxiaolong275/personal-agent/issues) for the latest invite.
 
 ---
 

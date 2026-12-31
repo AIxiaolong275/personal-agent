@@ -1,4 +1,4 @@
-import type { MemoryEngine } from '@pa/memory-core';
+import type { MemoryEngine } from 'pa-memory-core';
 import { readCostMeterSnapshot } from './cost-meter-reader.js';
 import {
   deleteCredentialRef,

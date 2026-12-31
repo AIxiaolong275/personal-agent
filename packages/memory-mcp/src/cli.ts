@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { join } from 'node:path';
-import { MemoryEngine, type SessionSource } from '@pa/memory-core';
+import { MemoryEngine, type SessionSource } from 'pa-memory-core';
 import { createMcpServer, createStdioTransport } from './server.js';
 import { buildMcpEmbeddingProvider, resolveMcpStorageDir } from './storage-config.js';
 

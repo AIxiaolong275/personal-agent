@@ -1,4 +1,4 @@
-import type { LlmClient, LlmGenerateRequest, LlmGenerateResponse } from '@pa/memory-core';
+import type { LlmClient, LlmGenerateRequest, LlmGenerateResponse } from 'pa-memory-core';
 
 export interface DshLlmServiceLike {
   stream?: (options: Record<string, unknown>) => AsyncIterable<unknown> | Promise<AsyncIterable<unknown>>;

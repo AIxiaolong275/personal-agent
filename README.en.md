@@ -1,190 +1,328 @@
-# Personal Agent
+<p align="center">
+  <img src="packages/dsh-memory-plugin/assets/icon.svg" width="84" height="84" alt="Personal Agent icon">
+</p>
 
-English | [简体中文](README.md)
+<h1 align="center">Personal Agent</h1>
 
-> A local-first, memory-auditable general-purpose personal Agent that can actually use tools to get things done.
+<p align="center">
+  <strong>One long-term memory for Claude Code, Codex, and DeepSeek Harness.</strong><br>
+  Local-first · One core · Shared across tools · Every claim traceable to the original words
+</p>
 
-**Status: early prototype + public design phase.**
+<p align="center">
+  <a href="https://www.npmjs.com/package/dsh-pa-memory"><img alt="npm dsh-pa-memory" src="https://img.shields.io/npm/v/dsh-pa-memory?label=dsh-pa-memory&color=4f46e5"></a>
+  <a href="https://www.npmjs.com/package/pa-memory-mcp"><img alt="npm pa-memory-mcp" src="https://img.shields.io/npm/v/pa-memory-mcp?label=pa-memory-mcp&color=7c3aed"></a>
+  <a href="https://www.npmjs.com/package/pa-memory-core"><img alt="npm pa-memory-core" src="https://img.shields.io/npm/v/pa-memory-core?label=pa-memory-core&color=0f766e"></a>
+  <img alt="Node.js >= 22.19" src="https://img.shields.io/badge/Node.js-%E2%89%A522.19-339933">
+  <img alt="DSH >= 0.4.0-rc.1" src="https://img.shields.io/badge/DSH-%E2%89%A50.4.0--rc.1-4f46e5">
+  <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
+</p>
 
-This is not a finished product, nor a feature list. This repository currently contains a mix of:
-
-- prototypes that already run;
-- architectures under validation;
-- ideas not yet implemented.
-
-We clearly distinguish these three, and never present design as done.
-
----
-
-## Why we're building this
-
-Existing Agents are not merely "not remembering well enough" — they are disconnected in six places:
-
-1. **Disconnected memory**  
-   Either chat summaries distort over time, or ever-growing piles of Markdown files with stale, contradictory, and duplicated entries left unmanaged. Neither gets back to the original words.
-
-2. **Disconnected contexts**  
-   Study, coding, work, and life are split into different apps, modes, personas, and even memories.
-
-3. **Disconnected evidence**  
-   The Agent says it's done, but it may only have produced a page or a paragraph of copy — no real files, tests, or run results.
-
-4. **Disconnected ownership**  
-   Data, memory, and conversation history stay in the platform's hands; switch models or providers and your past can't come along.
-
-5. **Disconnected identity**  
-   Files and folders become de facto identities; rename or move one and historical references and associations break.
-
-6. **Disconnected expression**  
-   Chinese tasks are forced to reason in English; tool names and prompts tie down the way of thinking too.
-
-Looking further ahead, we want more than an efficiency tool:
-
-> An Agent that can accompany a person for many years and truly understand their experiences, relationships, and judgment — not a chat box that starts from zero every time.
-
-Personal Agent aims to fix these disconnections, not to build another chat interface.
+<p align="center"><a href="README.md">简体中文</a> | English</p>
 
 ---
 
-## What it is
+Personal Agent is a local-first long-term memory system. Decisions, constraints, and lessons learned in DSH are still there when you switch to Claude Code or Codex — and vice versa. The DSH plugin and the MCP server are driven by the same core, `pa-memory-core` (each installable package bundles the same version), and read/write the same local SQLite store. No model vendor lock-in.
 
-> **A general-purpose personal Agent kernel + scenarios you define yourself.**
+What ships today (Beta): the DSH plugin `dsh-pa-memory`, the stdio MCP server `pa-memory-mcp`, and the shared core `pa-memory-core`. Automatic outbound redaction and privacy tiers are still on the roadmap; the real boundaries are listed under [Compatibility and limitations](#compatibility-and-limitations).
 
-The general kernel handles: tasks, tools, resources, artifacts, versions, memory, permissions.
-
-A scenario is a combination you define for a kind of work: which capabilities to use, which resources to view, how the interface is laid out, how memory is used, and when to proactively remind you.
-
-**Learning is just one example scenario, not the product itself.**  
-Anyone can use general scenarios directly, or define scenarios for themselves; scenarios share the same tasks, resources, and memory.
-
-### More than chat: three kinds of artifacts
-
-| Artifact | Examples | Why |
-|---|---|---|
-| Interactive components | quiz cards, forms, charts, comparison cards | Operate directly in the conversation — no back-and-forth descriptions |
-| Documents / slides / spreadsheets | Word, PPT, Excel, PDF | Real files you can open, edit, and export |
-| Viewers | documents, spreadsheets, slides, images, diffs | See with your own eyes what "done" looks like, and remember where you left off |
-
-### Five differentiators
-
-| Differentiator | Meaning |
-|---|---|
-| Customizable scenarios | Study, coding, and writing are not hardcoded product modes; users compose their own scenarios and can share or install them |
-| Memory continuous across scenarios | Switching scenarios doesn't switch persona or lose context; people, projects, goals, and decisions stay connected |
-| Resources separate from paths | Folders are just locations, not identities; moving, renaming, or sharing across projects won't break |
-| Evidence-based completion | Coding is verified by tests and diffs, documents by real artifacts, learning by whether the user can do it independently |
-| Artifacts aren't web pages | Output components when interaction is needed, DOCX/PPTX/XLSX when files are needed; all can be opened and inspected |
+[Quick Start](#quick-start) · [Why](#why-personal-agent) · [Features](#features) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Privacy and Data](#privacy-and-data) · [FAQ](#faq) · [Development](#development) · [Roadmap](#roadmap)
 
 ---
 
-## What runs today
+## Quick Start
 
-> The following capabilities work in the author's local prototype; this repository publishes docs first — source code is not yet included.
+Requirements: **Node.js ≥ 22.19** (Node 24 recommended; uses built-in `node:sqlite`, no Python or C++ toolchain) and **DSH ≥ 0.4.0-rc.1** (not needed when you only use MCP).
 
-| Capability | Status |
-|---|---|
-| Single-process app with in-process Codex | Available |
-| Direct DeepSeek Responses API connection | Available |
-| Chat, streaming output, stop generation | Available |
-| Tool calls, file read/write, command execution | Available |
-| Textbook / document import and parsing | Available |
-| Study records, plans, review items | Example scenario prototype |
-| Cost and token logging | Available |
-| Long-term memory kernel | Early, still being validated in design |
-| Scenario system (user-defined) | In design |
-| Interactive components (Intelligent UI) | In design |
-| Document / slide / spreadsheet generation | In design |
-| Built-in viewer | In design |
-| Multi-workspace resource identity | In design |
-| Unified artifact versions and diffs | In design |
-| Proactive behavior, multi-platform messaging | In design |
+### 1. DSH plugin
 
-**Note**: items marked "In design" in the table are not yet implemented and should not be treated as existing features.
+1. Open DSH → **Plugins** → **Add plugin** → **Install third-party plugin**.
+2. Enter `dsh-pa-memory` in the “package or address” field, click **Install**, and restart DSH when prompted.
+3. Open **Settings → Long-Term Memory**, or type `/memory status` in a chat to confirm it is loaded.
 
----
+The plugin package bundles the matching `pa-memory-core`, so there is nothing to clone, build, or install separately.
 
-## Architecture overview
+> Offline? Run `npm run pack:release` and paste the absolute path of `release/dsh-pa-memory-0.2.2.tgz` into the same field.
+
+### 2. Other agents (MCP)
+
+All you need is Node.js and `npx` — DSH is not required. Any agent that supports standard stdio MCP can connect through `pa-memory-mcp` and reads/writes the same `~/.dsh/pa-memory/memory.db` as DSH by default.
+
+Send the prompt below to your agent and let it configure the connection:
 
 ```text
-Chat / editor / wiki / calendar / messages
-                │
-                ▼
-     Unified task & execution kernel
-  goal · plan · act · approval · stop · resume · verify
-                │
-     ┌──────────┼──────────┐
-     ▼          ▼          ▼
-  Scenarios   Resources &   Automated
-  composition artifacts    runs
-                │
-                ▼
-     Context & long-term memory kernel
-  raw experiences / evidence / wiki / on-demand recall
-                │
-                ▼
-  local SQLite · files · Codex · models · channels
+Please connect this agent to the local long-term memory MCP server pa-memory-mcp: first verify Node.js >= 22.19 and that npx -y pa-memory-mcp --help works; add a stdio MCP server named pa-memory with command npx and args ["-y", "pa-memory-mcp", "--source", "mcp"] (if npx cannot be launched directly on Windows, use command cmd and args ["/c", "npx", "-y", "pa-memory-mcp", "--source", "mcp"]); if this agent supports Skills, install the repository's skills/pa-memory directory; restart or reload the MCP connection, call memory_status to verify, and report which config file you changed, whether the connection succeeded, and the storage path it returned. Do not delete or modify ~/.dsh/pa-memory.
 ```
 
-What matters is not "having many features" but that all these parts share the same set of tasks, resources, versions, and memory.
+For manual setup steps and troubleshooting, see [`docs/cross-tool-setup.md`](docs/cross-tool-setup.md).
+
+### 3. Verify all clients share one store
+
+- DSH: `/memory status` shows counts and the storage path.
+- Other agents: call `memory_status`; the session, memory-unit, and dossier counts should match DSH.
+- Anything recorded from one client is immediately searchable from the others — no export, import, or sync daemon.
 
 ---
 
-## Design invariants
+## Why Personal Agent
 
-These are constraints the project must not break:
+- **One core, many clients.** The DSH plugin and the MCP server both run on `pa-memory-core`: the same storage, retrieval, Dreaming, and forgetting rules. Session sources differ; the memory store is the same.
+- **Verbatim turns are evidence; summaries are only an index.** Layer 0 keeps immutable raw turns (with `thinking` / `reasoning` blocks stripped). Distilled units bind real `[session:turn]` coordinates and speaker tags `U@` / `A@`, so unconfirmed assistant output never silently becomes a user decision.
+- **No extra model calls during everyday chat.** Hot context is injected as a stable system-prompt prefix (`order: 50`, `interpolate: false`) that can hit prompt cache. Search, dossier expansion, and verbatim reads are entirely local. Only idle Dreaming calls your configured model.
+- **White-box, deletable, portable.** Memories live in your SQLite database with a readable Markdown mirror. `forget` deletes derived records, redacts raw turns, and writes a permanent tombstone in one transaction; re-running Dreaming cannot resurrect it.
+- **Model- and vendor-agnostic.** No proprietary memory API. Dreaming defaults to the current DSH model but accepts a dedicated provider/model/endpoint; Embedding can be disabled or pointed at any OpenAI-compatible service.
 
-1. Raw events and derived understanding are kept separate.
-2. Resource identity is not a file path.
-3. Conversations, code, and documents can be restored separately or together.
-4. Memory must have evidence; the model cannot write facts out of thin air.
-5. When current understanding changes, history is not tampered with.
-6. Preferences and persona are hypotheses with counter-evidence, not permanent labels.
-7. Forgetting must cascade to derived content, not merely hide it.
-8. Proactive behavior checks local conditions first, then decides whether to invoke a model.
-9. Without real artifacts or verification results, never claim completion.
-10. Scenarios cannot create isolated memory stores or silently expand permissions.
-11. Local-first, replaceable models, exportable data.
-
----
-
-## How to get involved
-
-At this stage, the most valuable contributions are not piling on features, but:
-
-- **Challenge the design**: point out which assumption doesn't hold;
-- **Bring a scenario**: describe what you want to use it for and where it falls short today;
-- **Bring a counterexample**: give a reproducible failure;
-- **Bring a design idea**: propose an approach, trade-offs, and failure scenarios for an open question;
-- **Bring a UI or document sample**: show what Intelligent UI, Office AI, or the viewer should look like.
-
-Implementation and evaluation will start after the architecture is finalized.
-
-Please read first:
-
-- [`VISION.md`](VISION.md): what we want to build;
-- [`COMPETITIVE-NOTES.md`](COMPETITIVE-NOTES.md): who we learn from and what we fix;
-- [`OPEN-QUESTIONS.md`](OPEN-QUESTIONS.md): 8 big open questions we haven't figured out yet;
-- [`CONTRIBUTING.md`](CONTRIBUTING.md): how to use Issues, Discussions, and PRs;
-- [`COMMUNITY.md`](COMMUNITY.md): discussion channels, group QR code, and contact info;
-- [`AGENTS.md`](AGENTS.md): repository notes for AI coding assistants.
+```mermaid
+flowchart TB
+    subgraph clients["Your clients"]
+        DSH["DeepSeek Harness<br/>dsh-pa-memory plugin"]
+        CC["Claude Code"]
+        CX["Codex CLI / other MCP clients"]
+    end
+    DSH -->|"Cordis plugin API"| CORE["pa-memory-core<br/>one core · zero third-party runtime dependencies"]
+    CC -->|"stdio MCP · pa-memory-mcp"| CORE
+    CX -->|"stdio MCP · pa-memory-mcp"| CORE
+    CORE --> DB[("memory.db<br/>SQLite WAL + FTS5")]
+    CORE --> MIRROR["mirror/<br/>Markdown mirror"]
+    CORE -.->|"Dreaming / Embedding only"| LLM["Your configured model service"]
+```
 
 ---
 
-## Join the group / discuss
+## Features
 
-![Personal Agent co-creation group](assets/community-qr.png)
+### The automatic memory loop
 
-Scan with WeChat or WeCom to join. The QR code is valid until **2026-11-30**; if expired, see [`COMMUNITY.md`](COMMUNITY.md) or open an Issue.
+| Stage | What happens |
+|---|---|
+| **Capture (0 LLM)** | Listens to DSH session events and stores user/assistant text from main sessions only; sub-agent sessions are skipped and thinking blocks are stripped. |
+| **Hot context (0 LLM)** | New sessions receive the core profile, collaboration rules, explicit Bio, dossier directory, and a recent 21-day verbatim window. `interpolate: false` keeps user text from breaking the prompt template. |
+| **On-demand recall (0 LLM)** | The model searches locally with `memory_search` → `memory_open` / `memory_read_turns`, instead of stuffing the whole store into context. `excludeSessionId` prevents the current session's own words from being recalled as history. |
+| **Idle Dreaming** | After a completed turn and 5 idle minutes, unprocessed sessions run through a 0-LLM noise gate (small talk, pure setup/error dumps are skipped), then the model distills memory units and merges dossiers. |
+| **Forgetting** | An explicit “forget X” writes a permanent tombstone, cascades deletions across units/Bio/seeds, redacts raw turns, and updates indexes. |
 
-Long-term channels:
+### DSH panel: Settings → Long-Term Memory
 
-- **Issues**: concrete problems, counterexamples, use scenarios, architecture gaps;
-- **Discussions**: directional, open-ended discussions.
+| Tab | What you can do |
+|---|---|
+| **Overview & Cost** | Session/raw-turn/unit/dossier counts, last Dreaming time, and module-only token/cost/quota estimates (read-only integration with `dsh-cost-meter`, falling back to built-in reference prices). |
+| **Live Dossiers** | Current state, locked metrics, timeline, and open gaps for every topic dossier. |
+| **Memory Units** | Filter by tag (fact / correction / constraint / preference / plan / assistant output) or keyword, and open the supporting raw turns. |
+| **Search Test** | Zero-token, model-free recall testing and ranking. |
+| **Sessions / Forgetting** | Session distillation and noise-skip status, explicit Bio, tombstones, manual permanent forgetting. |
+| **Settings** | Toggle automatic Dreaming, idle threshold and window parameters, billing mode, Embedding and dedicated dreaming model configuration with a connectivity test. |
+
+### Slash commands (DSH)
+
+| Command | Purpose |
+|---|---|
+| `/memory status` | Storage path, store counts, Embedding state, cumulative usage and cost/quota estimate |
+| `/memory search <query>` | Zero-token local search |
+| `/memory open <slug>` | Expand a live dossier |
+| `/memory dream [--force]` | Trigger background consolidation manually (`--force` to re-merge) |
+| `/memory forget <term>` | Permanent forgetting with a resurrection-proof tombstone |
+| `/memory refresh` | Re-export the Markdown mirror and clear the hot-context cache |
+
+### Tools
+
+**Registered in the DSH plugin (4, called on demand by the DSH model)**:
+
+| Tool | Purpose |
+|---|---|
+| `memory_search` | Hybrid memory search with attribution tags, dates, `[session:turn]` coordinates, and 1-hop dossier links |
+| `memory_open` | Expand a live dossier (`all / current / metrics / timeline / gaps`) |
+| `memory_read_turns` | Read verbatim turns by session and turn range (hard cap: 10 turns / 3200 chars) |
+| `memory_bio` | Explicit `save / update / forget`, only when the user asks for it |
+
+**Exposed by the MCP server (7, for other agents)**:
+
+| Tool | Purpose |
+|---|---|
+| `memory_context` | Hot-context baseline (profile, rules, Bio, dossier directory, workspace-matched dossiers, recent turns) |
+| `memory_search` | Hybrid search, accepts `exclude_session_id` |
+| `memory_open` | Expand a live dossier |
+| `memory_read_turns` | Verbatim turns with a `next_start_turn` paging hint |
+| `memory_bio` | Explicit `save / update / forget` |
+| `memory_record` | Append key conclusions to Layer 0 for later Dreaming (does not write memory units directly) |
+| `memory_status` | Store size, Embedding status, and cumulative usage |
+
+Resources: `pa-memory://hot-context`, `pa-memory://dossier/<slug>`.
+
+---
+
+## How It Works
+
+### Three memory layers
+
+| Layer | Contents | Notes |
+|---|---|---|
+| **Layer 0 · Raw experience** | `raw_turns` | Immutable conversation transcript with `session_id`, `turn_idx`, `U@`/`A@`, and timestamps; `forget` redacts it and marks `redacted`. |
+| **Layer 1 · Memory units** | `memory_units`, `bio_items`, `seed_pool`, `tombstones` | Atomic memories with tags, speaker, epistemic status, validity, optional vectors, and evidence coordinates; plus explicit Bio, seed pool, and permanent tombstones. |
+| **Layer 2 · Live dossiers** | `dossiers`, `dossier_links` | Evolving topics/projects with current state, locked metrics, timeline, open gaps, triggers, and links. |
+
+The database lives at `~/.dsh/pa-memory/memory.db` by default (`WAL`, `foreign_keys = ON`, `busy_timeout = 5000`); the Markdown mirror is exported to `~/.dsh/pa-memory/mirror/`. See [`docs/memory.md`](docs/memory.md) for table and field details.
+
+### What happens to a conversation
+
+```text
+turn ──(0 LLM)──▶ raw_turns ──(5 idle min / manual)──▶ noise gate ──▶ Dreaming
+                                                                 │
+                                                                 ├▶ memory_units ([session:turn], U@/A@)
+                                                                 ├▶ dossiers (state / locked metrics / timeline / gaps)
+                                                                 └▶ mirror/*.md (white-box mirror)
+new session ──▶ stable-prefix hot context (no extra model call)
+               └─ details on demand: memory_search → memory_open / memory_read_turns
+```
+
+- **Retrieval**: Chinese bigram/trigram FTS5 indexes plus optional Embedding cosine similarity; a unit hit links to its dossier, with raw excerpts only as a fallback.
+- **Dreaming guardrails**: long turns are chunked without silent truncation; evidence and speaker attribution are enforced; expired unverified plans get `[EXPIRED_PLAN]`; `content_hash` makes consolidation incremental and idempotent.
+- **Concurrency**: DSH and multiple MCP processes share one WAL database with short write transactions and no long-held locks.
+- **Credentials**: API keys entered in Settings are written to the `refs:` section of `~/.dsh/.credentials.yaml`; `ui-prefs.json` holds no plaintext keys and the UI only shows a masked summary.
+
+Architecture details: [`docs/architecture.md`](docs/architecture.md).
+
+---
+
+## Configuration
+
+Most options live in **Settings → Long-Term Memory → Settings**. Changes are saved to `<storageDir>/ui-prefs.json` and take effect without a restart (Embedding, Dreaming toggle, idle threshold, billing mode, and more).
+
+Static defaults for a profile's `cordis.patch.yml`:
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `enabled` | boolean | `true` | Enable/disable the plugin |
+| `storageDir` | string | `~/.dsh/pa-memory` | Memory directory (empty follows `DSH_HOME`) |
+| `autoDreamEnabled` | boolean | `true` | Run Dreaming after idle |
+| `autoDreamIdleMs` | number | `300000` | Idle trigger (ms, default 5 minutes) |
+| `dreamingProvider` | string | `""` | Dreaming model provider (empty follows the host default) |
+| `dreamingModel` | string | `""` | Dreaming model id (empty follows the host default) |
+| `dreamingBaseUrl` | string | `""` | Optional OpenAI-compatible endpoint for a dedicated dreaming model |
+| `dreamingApiKeyEnv` | string | `""` | Credential/env name for the dedicated dreaming model key |
+| `billingMode` | string | `auto` | Cost display: `auto` (uses `dsh-cost-meter`) / `official_cny` / `plan_quota` |
+| `priceTier` | string | `auto` | Official pricing tier: `auto` / `off_peak` / `peak` |
+| `recentWindowDays` | number | `21` | Days of recent verbatim turns in hot context |
+| `coreProfileMaxChars` | number | `5500` | Character cap for the long-term profile |
+
+```yaml
+- id: dsh-pa-memory
+  name: dsh-pa-memory
+  config:
+    enabled: true
+    autoDreamEnabled: true
+    billingMode: auto
+```
+
+**Embedding (optional, off by default)**: Chinese FTS5 works out of the box. For recall across different phrasings, choose the free SiliconFlow preset `BAAI/bge-m3` in Settings (do not pick the paid Pro variant), or enter any OpenAI-compatible Embeddings endpoint and save the API key; run the connectivity test to apply it live. The MCP server reuses the same `ui-prefs.json` and credential store. Environment overrides: `PA_MEMORY_EMBEDDING_BASE_URL`, `PA_MEMORY_EMBEDDING_MODEL`, `PA_MEMORY_EMBEDDING_API_KEY_ENV`, `PA_MEMORY_EMBEDDING_DIMENSIONS`.
+
+**Custom MCP store path**: `--storage-dir <path>` takes precedence over `PA_MEMORY_DIR`; with neither, the default is `~/.dsh/pa-memory`. The plugin side uses `storageDir`. Point every client at the same directory to share one store.
+
+---
+
+## Privacy and Data
+
+**Stored locally by default:**
+
+- `~/.dsh/pa-memory/memory.db` — SQLite store (raw turns, memory units, dossiers, Bio, tombstones, usage stats)
+- `~/.dsh/pa-memory/mirror/` — readable Markdown mirror
+- `~/.dsh/pa-memory/ui-prefs.json` — UI preferences (no plaintext API keys)
+- `refs:` in `~/.dsh/.credentials.yaml` — API keys saved from Settings (managed by the DSH credential store)
+
+**What leaves your machine** (stated plainly):
+
+1. **Dreaming** sends pending session content to the model you configure (the current DSH model by default, or a dedicated `dreamingProvider / dreamingModel / dreamingBaseUrl`).
+2. **Embedding**, when enabled, sends text to the embedding provider you configure; when disabled, everything stays on local FTS5.
+3. **Tool results**: after Claude Code / Codex calls MCP, returned memory excerpts enter that client's model context under that client's data policy.
+
+Automatic outbound redaction and `normal / local-only / off-the-record` privacy tiers are **not implemented yet** (P0 roadmap). Until then, do not paste API keys, ID numbers, bank card numbers, or other secrets into conversations. What is implemented: local storage, credential-store isolation, and permanent tombstones. **Uninstalling the plugin does not delete the store** — remove `~/.dsh/pa-memory/` manually to erase everything, or use `/memory forget <term>` / the Sessions & Forgetting tab. To back up or migrate, copy the whole `~/.dsh/pa-memory/` directory and point clients at the new location.
+
+---
+
+## Compatibility and limitations
+
+| Component | Version | Requirements |
+|---|---|---|
+| `dsh-pa-memory` | 0.2.2 | DSH `>=0.4.0-rc.1 <0.5.0-0`, Node.js `>=22.19.0` |
+| `pa-memory-mcp` | 0.2.2 | Node.js `>=22.19.0`; stdin/stdout JSON-RPC 2.0 (newline-delimited JSON and `Content-Length`), protocol versions `2025-03-26` / `2024-11-05` |
+| `pa-memory-core` | 0.2.2 | Node.js `>=22.19.0`; zero third-party runtime dependencies |
+
+Verified on **Windows, Node.js 24.19.0, DSH Desktop 0.4.1-alpha.1** (build, packaging, isolated install, tests). macOS / Linux and DSH Web / CLI have not been tested one by one yet.
+
+**Known limitations (not pretending otherwise):**
+
+- Automatic privacy redaction, outbound regex/vocabulary redaction, three privacy tiers, and old-store cleanup remain on the P0 roadmap.
+- Long-horizon incremental quality is still being measured: dossier merging and conflict resolution after dozens of new sessions need more real-world samples; current evaluation comes from historical imports and short-term use.
+- Pure FTS5 has limited recall for completely reworded queries; whether the free Embedding preset improves it consistently has not been formally benchmarked yet.
+- The management panel currently has a Chinese-only UI.
+- Cost and quota numbers are **estimates** based on `dsh-cost-meter` or built-in reference prices; your provider's bill is authoritative.
+
+---
+
+## FAQ
+
+**I restarted DSH after installing, but Settings has no “Long-Term Memory”.**
+
+Check Node.js and DSH versions against the table above, and confirm `dsh-pa-memory` is installed and enabled in Plugins. Fully quit and restart DSH. If you installed a local package produced by `npm run pack:release`, make sure you entered the absolute path to `release/dsh-pa-memory-0.2.2.tgz`.
+
+**I previously installed it from a local directory link; how do I switch to the npm package?**
+
+Uninstall the existing `dsh-pa-memory` in Plugins, then add it again via Plugins → Add plugin → Install third-party plugin by entering `dsh-pa-memory`, and restart. Memory data lives in `~/.dsh/pa-memory/`, not in the plugin directory, so nothing is lost.
+
+**I just chatted for a few lines — why does `/memory status` show nothing distilled yet?**
+
+Automatic Dreaming triggers after 5 idle minutes by default. Very short small talk or pure troubleshooting noise is skipped by the 0-LLM gate. Run `/memory dream` to test immediately.
+
+**Which embedding model should I use?**
+
+Use the free preset `BAAI/bge-m3` in Settings — not the paid `Pro/BAAI/bge-m3`; any OpenAI-compatible Embeddings endpoint also works.
+
+**Why doesn't the model always consult memory?**
+
+Memory tools are on-demand and not forced every turn. For past experiences, project decisions, and numbers the model calls `memory_search` / `memory_open` / `memory_read_turns`; for pure general questions or sufficient current context it does not.
+
+**Does uninstalling delete my memories?**
+
+No. Uninstalling the plugin or removing the MCP entry leaves `~/.dsh/pa-memory/` untouched so you can reinstall later and continue.
+
+**Does my data leave this machine?**
+
+See [Privacy and Data](#privacy-and-data). Storage is local by default; Dreaming and Embedding send the relevant content to the model provider you configure, and MCP tool results enter the calling client's model context.
+
+---
+
+## Development
+
+```bash
+npm install
+npm run build                  # build core, plugin, and MCP
+npx tsc -p tsconfig.tests.json # compile tests
+npm test                       # run tests
+npm run pack:release           # produce three standalone .tgz files in release/
+```
+
+| Package | npm name | Role |
+|---|---|---|
+| [`packages/memory-core`](packages/memory-core) | `pa-memory-core` | The single core: SQLite + WAL, Chinese FTS5, optional vectors, hot context, Dreaming, tombstones, Markdown mirror, importers |
+| [`packages/dsh-memory-plugin`](packages/dsh-memory-plugin) | `dsh-pa-memory` | Native DSH 0.4+ plugin: hot-context injection, 4 tools, `/memory` commands, 6-tab UI, credentials and cost integration |
+| [`packages/memory-mcp`](packages/memory-mcp) | `pa-memory-mcp` | Standard stdio MCP server: 7 tools + resources, reusing DSH's Embedding and credential configuration |
+| [`skills/pa-memory`](skills/pa-memory) | — | Memory discipline skill and config templates for Codex / Claude Code |
+
+**About standalone installs**: the release tarballs of `dsh-pa-memory` and `pa-memory-mcp` each bundle the same version of `pa-memory-core` via `bundledDependencies`, so either package installs alone in an empty directory with no monorepo or local `file:` dependency. `pa-memory-core` is also published separately for direct use in other projects. When the core version changes, bump all three packages and re-run `npm run pack:release`.
+
+`pack:release` verifies that each tarball actually contains the bundled core and `LICENSE`. Publish those tarballs directly (not the package folders, or `bundledDependencies` will be left out) in the order `pa-memory-core` → `pa-memory-mcp` / `dsh-pa-memory`. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for contribution flow and [`AGENTS.md`](AGENTS.md) for repository guardrails.
+
+---
+
+## Roadmap
+
+The memory module is in Beta. Priorities (full list in [`TODO.md`](TODO.md)):
+
+- **P0**: automatic privacy redaction and three privacy tiers, old-store sensitive-data scanning; long-horizon real-usage tuning.
+- **P1**: plugin governance (scenario-based prompt/tool trimming), path-decoupled project spaces, low-cost prechecks and dedupe on top of `dsh-schedule`, cross-client session/project routing.
+- **P2**: objective behavior supervision with a three-state mode lock, lightweight DSH overlay widgets.
 
 ---
 
 ## License
 
-Apache-2.0.
-
-The open-source projects we studied are for learning and comparison only; we do not copy their code. AGPL / custom-licensed projects are read only and do not enter this repository.
+[Apache-2.0](LICENSE).

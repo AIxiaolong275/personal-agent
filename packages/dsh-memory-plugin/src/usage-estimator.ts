@@ -1,4 +1,4 @@
-import type { UsageStats } from '@pa/memory-core';
+import type { UsageStats } from 'pa-memory-core';
 import {
   convertCurrency,
   extractTripleFromCostEntry,

@@ -10,6 +10,7 @@
   ],
   "scripts": {
     "build": "tsc -b packages/memory-core packages/dsh-memory-plugin packages/memory-mcp",
+    "pack:release": "npm run build && node scripts/pack-release.mjs",
     "typecheck": "tsc -b packages/memory-core packages/dsh-memory-plugin packages/memory-mcp --pretty",
     "test": "node --test dist-tests/*.test.js",
     "test:ts": "node --test tests/*.test.ts",

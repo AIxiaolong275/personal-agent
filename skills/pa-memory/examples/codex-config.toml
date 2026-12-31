@@ -1,13 +1,13 @@
-# 粘贴到 ~/.codex/config.toml 中（Windows 路径建议使用正斜杠）
+# 粘贴到 ~/.codex/config.toml 中（需要 Node.js >= 22.19 与 npx）
 
 [mcp_servers.pa_memory]
-command = "node"
-args = [
-  "/path/to/personal-agent/packages/memory-mcp/dist/cli.js",
-  "--source",
-  "codex"
-]
+command = "npx"
+args = ["-y", "pa-memory-mcp", "--source", "codex"]
+
+# Windows：如果 Codex 无法直接启动 npx，改用：
+# command = "cmd"
+# args = ["/c", "npx", "-y", "pa-memory-mcp", "--source", "codex"]
 
 # 可选：自定义记忆库目录（默认读取 PA_MEMORY_DIR 或 ~/.dsh/pa-memory）
 # [mcp_servers.pa_memory.env]
-# PA_MEMORY_DIR = "C:/Users/你的用户名/.dsh/pa-memory"
+# PA_MEMORY_DIR = "C:/Users/<you>/.dsh/pa-memory"

@@ -1,7 +1,8 @@
 {
-  "name": "@pa/memory-core",
-  "version": "0.1.0",
-  "private": true,
+  "name": "pa-memory-core",
+  "version": "0.2.2",
+  "description": "Local-first, auditable long-term memory engine for AI agents: SQLite + WAL, Chinese FTS5, optional embeddings, evidence-linked raw turns, tombstones, and background Dreaming.",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -11,7 +12,32 @@
       "default": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "package.json"
+  ],
   "engines": {
     "node": ">=22.19.0"
+  },
+  "keywords": [
+    "ai-agent",
+    "memory",
+    "local-first",
+    "sqlite",
+    "fts5",
+    "mcp",
+    "long-term-memory"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIxiaolong275/personal-agent.git",
+    "directory": "packages/memory-core"
+  },
+  "homepage": "https://github.com/AIxiaolong275/personal-agent#readme",
+  "bugs": {
+    "url": "https://github.com/AIxiaolong275/personal-agent/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

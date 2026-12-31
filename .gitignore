@@ -36,3 +36,7 @@ bin/
 /pa-study-*.png
 dist-tests/
 *.tsbuildinfo
+
+# Release tarballs
+release/
+*.tgz

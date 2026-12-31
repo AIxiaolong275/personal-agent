@@ -1,6 +1,6 @@
 {
   "name": "dsh-pa-memory",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "个人长期记忆插件：本地记住跨对话经历、项目定稿、关键数字口径与你的协作偏好；支持可视化浏览、搜索测试、联动 dsh-cost-meter 统计费用/额度（支持多厂商官方价与套餐）、凭据库安全填 Key 及永久遗忘。",
   "keywords": [
     "dsh",
@@ -13,6 +13,7 @@
     "cordis"
   ],
   "icon": "assets/icon.svg",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -46,7 +47,22 @@
     "dsh": ">=0.4.0-rc.1 <0.5.0-0"
   },
   "dependencies": {
-    "@pa/memory-core": "file:../memory-core"
+    "pa-memory-core": "0.2.2"
+  },
+  "bundledDependencies": [
+    "pa-memory-core"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIxiaolong275/personal-agent.git",
+    "directory": "packages/dsh-memory-plugin"
+  },
+  "homepage": "https://github.com/AIxiaolong275/personal-agent#readme",
+  "bugs": {
+    "url": "https://github.com/AIxiaolong275/personal-agent/issues"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "peerDependencies": {
     "@deepseek-ai/cordis": ">=4.0.0 <5.0.0-0",

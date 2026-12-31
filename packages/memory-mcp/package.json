@@ -1,7 +1,8 @@
 {
-  "name": "@pa/memory-mcp",
-  "version": "0.2.1",
-  "description": "Zero-dependency stdio MCP server exposing @pa/memory-core to Codex, Claude Code, and any MCP client sharing ~/.dsh/pa-memory/memory.db.",
+  "name": "pa-memory-mcp",
+  "version": "0.2.2",
+  "description": "Stdio MCP server for a local, shared long-term memory: one SQLite store for Claude Code, Codex CLI, and other MCP clients.",
+  "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -21,7 +22,31 @@
   "engines": {
     "node": ">=22.19.0"
   },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "memory",
+    "claude-code",
+    "codex",
+    "sqlite",
+    "local-first"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AIxiaolong275/personal-agent.git",
+    "directory": "packages/memory-mcp"
+  },
+  "homepage": "https://github.com/AIxiaolong275/personal-agent#readme",
+  "bugs": {
+    "url": "https://github.com/AIxiaolong275/personal-agent/issues"
+  },
   "dependencies": {
-    "@pa/memory-core": "file:../memory-core"
+    "pa-memory-core": "0.2.2"
+  },
+  "bundledDependencies": [
+    "pa-memory-core"
+  ],
+  "publishConfig": {
+    "access": "public"
   }
 }

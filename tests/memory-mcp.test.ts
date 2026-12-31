@@ -8,7 +8,7 @@ import { PassThrough } from 'node:stream';
 import { MemoryEngine } from '../packages/memory-core/dist/index.js';
 import { createMcpServer, createStdioTransport } from '../packages/memory-mcp/dist/index.js';
 
-describe('@pa/memory-mcp server & stdio transport', () => {
+describe('pa-memory-mcp server & stdio transport', () => {
   it('handles initialize, tools/list, all 7 tools, resources, notifications, and parse errors', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'pa-mcp-unit-'));
     const engine = new MemoryEngine({

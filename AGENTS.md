@@ -1,107 +1,84 @@
 # 给 AI 编码助手的仓库说明
 
-本文件面向 Claude Code、Codex、Cursor 等 AI 编码助手。开始修改前先读。
+本文件面向 Claude Code、Codex、DSH、Cursor 等 AI 编码助手。修改本仓库前请先阅读。
 
 ---
 
-## 这个仓库是什么
+## 仓库定位
 
-一个本地优先、记忆可审计、能真正调用工具办事的通用个人 Agent。
+**Personal Agent** 是一套本地优先、跨工具共享、白盒可审计的长期记忆与个人 Agent 模块套件（基于 **DSH 0.4+** 与标准 **MCP**）。
 
-它由通用内核和用户自定义场景组成，包含长期记忆、任务执行、产物版本、Intelligent UI、Office AI 和内置查看器。
-
-当前处于**早期原型 + 公开设计阶段**。本仓库先发布设计文档；已实现代码（pa-app / study / running）尚未加入，后续单独提交。
-
----
-
-## 先读顺序
-
-1. `README.md`：项目是什么、现在到哪；
-2. `VISION.md`：目标和非目标；
-3. `OPEN-QUESTIONS.md`：8 个宏观未决问题；
-4. `docs/architecture.md`：总体架构；
-5. `docs/memory.md`：记忆内核；
-6. `CONTRIBUTING.md`：Issue、Discussion 和 PR 怎么用。
-
-不要假设代码已经存在；当前仓库只有文档。用户让你改代码时，先确认代码是否已经加入仓库。
+当前已实现并进入 Beta 实测的核心为**统一长期记忆系统**：
+- `pa-memory-core`：零运行时依赖的三层记忆引擎（Node 内置 `node:sqlite` + WAL + 中文 FTS5 + 可选 Embedding + Dreaming + 墓碑 + Markdown 镜像 + 导入器）。
+- `dsh-pa-memory`：DSH 0.4+ 原生插件（v0.2.2，含零构建 6 标签页 Web UI、凭据库读写、只读联动 `dsh-cost-meter`；发布包内置同版本内核）。
+- `pa-memory-mcp`：零依赖 stdio MCP Server（v0.2.2，兼容 newline-delimited JSON 与 `Content-Length`；发布包内置同版本内核）。
+- `skills/pa-memory`：面向 Codex / Claude Code 的通用记忆调用纪律 Skill 与配置模板。
 
 ---
 
-## 不能破坏的不变量
-
-1. 原始事件与派生理解分开。
-2. 资源身份不等于文件路径。
-3. 对话、代码、文档可分别恢复，也可一起恢复。
-4. 记忆写入必须有可核验证据。
-5. 当前理解变化不篡改历史。
-6. 偏好和人格是带反证的假设。
-7. 遗忘必须级联处理派生内容。
-8. 主动行为先本地判断，后调用模型。
-9. 没有真实产物或验证结果，不得声称完成。
-10. 本地优先，模型可替换，数据可导出。
-11. 交互组件必须连接真实数据处理，不能是假页面。
-12. 文档、幻灯片、表格必须能被内置查看器打开；打不开不得标记完成。
-13. 记忆和云端请求只使用稳定代号；真名只在本地替换。
-14. 不默认执行生成界面里的任意脚本。
-15. 场景不能创建独立记忆库，也不能静默扩大权限。
-
-如果你认为某条不变量应该修改，先带一个反例或设计笔记，不要直接改代码。
-
----
-
-## 仓库地图
+## 目录地图
 
 ```text
-docs/architecture.md  总体架构
-docs/memory.md        记忆架构
-.github/              Issue 模板、PR 模板
+.
+├── packages/
+│   ├── memory-core/          # 统一记忆核心库（零运行时依赖）
+│   ├── dsh-memory-plugin/    # DSH 0.4+ 插件（含 client.js 零构建 UI 与 web-routes.ts）
+│   └── memory-mcp/           # 零依赖 stdio MCP Server（pa-memory-mcp）
+├── skills/
+│   └── pa-memory/            # 通用 Skill（SKILL.md）与 Codex/Claude 配置模板
+├── docs/
+│   ├── architecture.md       # 真实落地架构说明
+│   ├── memory.md             # 三层记忆引擎技术说明
+│   └── cross-tool-setup.md   # 多端接入与 AI 自动安装提示词
+├── scripts/                  # 本地冒烟脚本
+├── tests/                    # Node 原生测试套件
+├── README.md / README.en.md  # 中英文旗舰入口文档
+└── TODO.md                   # 优先级路线图（含明确不做）
 ```
 
-当前没有可构建代码。`pa-app / study / running` 源码、`patches` 和构建脚本将在后续提交中加入。
+---
+
+## 构建、类型检查与测试命令
+
+环境要求：**Node.js `>= 22.19.0`**（推荐 Node 24）。
+
+```bash
+npm install
+npm run build                  # 构建 memory-core / dsh-memory-plugin / memory-mcp
+npm run typecheck              # TypeScript 项目引用检查
+npx tsc -p tsconfig.tests.json # 编译测试套件
+npm test                       # 运行 node --test dist-tests/*.test.js
+npm run pack:release           # 生成 release/ 下三个可独立安装的 .tgz（校验捆入内核与 LICENSE）
+```
+
+修改任何源码后，必须重新运行 `npm run build`、`npx tsc -p tsconfig.tests.json` 与 `npm test`，并附带真实命令输出。
 
 ---
 
-## 构建与测试
+## 不能破坏的核心不变量
 
-当前仓库没有可构建代码。代码加入后，构建、测试和运行命令会写在这里，并实际运行验证。
-
----
-
-## 什么算完成
-
-| 改动类型 | 必须提供 |
-|---|---|
-| 代码 | 能编译、测试通过、真实运行结果 |
-| 文档 | 与代码一致，不把设计写成已实现 |
-| 解析器 | 真实样例、失败样例、来源保留 |
-| 记忆逻辑 | 证据核验、时间语义、遗忘级联的测试 |
-| 交互组件 | 动作真实执行、回传结果、失败可见 |
-| 文档 / 幻灯片 / 表格 | 文件存在、查看器能打开、关键内容检查通过 |
-| 隐私 | 云端请求无真名/地址，删除后无残留 |
-| 性能 | 前后对比数据 |
-
-禁止用“看起来完成”“应该可以”代替证据。
+1. **零运行时重依赖与单包可装**：`pa-memory-core` 保持零第三方运行时依赖，直接使用 Node 内置 `node:sqlite`；不引入需要 Python / C++ 编译的原生包。`dsh-pa-memory` 与 `pa-memory-mcp` 的发布包必须通过 `bundledDependencies` 内置与依赖声明同版本的 `pa-memory-core`，禁止使用 `file:../` 本地依赖；改动内核后同步升级三个包的版本号并运行 `npm run pack:release`。
+2. **SQLite WAL 并发安全**：DSH 与 MCP 进程会并发访问同一份 `memory.db`，所有写入保持短事务，禁止破坏 WAL 或长时间持锁。
+3. **DSH Cordis 严格 Proxy 规范**：在 `dsh-memory-plugin` 中，严禁在未 `ctx.inject([...], scope => ...)` 的顶层作用域访问可选服务（如 `llm`、`workingDirectory`）；工具注册保持同步纯 JSON Schema（不要在属性内部写非法 `required: true`，不要留未捕获异步 `.then()` 触发 root fiber 崩盘）。
+4. **热上下文前缀缓存稳定**：注入 `systemPrompt` 时必须保持 `interpolate: false`，不把高频抖动字段塞进稳定前缀。
+5. **原始证据与派生理解分离**：每条记忆绑定真实 `[session:turn]` 与说话人（`U@` / `A@`）；禁止把未确认的助手输出伪装成用户事实或拍板决定。
+6. **永久防复活墓碑**：`forget` 操作必须同步删除关联记忆、脱敏打码对应原文并写入 `tombstones`，防止重跑 Dreaming 复活。
+7. **防自回声**：`memory_search` 保留 `excludeSessionId` 过滤能力。
+8. **不硬编码单一服务商或本地用户路径**：费用/额度统计保持通用只读联动 `dsh-cost-meter`（含多厂商官方参考价兜底）；API Key 只写入 `~/.dsh/.credentials.yaml`，绝不落明文到 `ui-prefs.json` 或日志。
 
 ---
 
-## 禁止事项
+## 公开仓库隐私与防泄密铁律
 
-- 不复制 AGPL 或自定义许可证项目的代码；
-- 不提交个人数据、真实姓名、聊天导出、教材、数据库；
-- 不提交密钥、令牌、本机绝对路径；
-- 不生成假页面、假预览或假完成；
-- 不把真名、地址写入记忆正文或云端请求；
-- 不把场景做成独立模式或独立记忆库；
-- 不为了通过测试而删除测试；
-- 不静默改变记忆语义或数据格式；
-- 不在没有迁移方案时修改持久化结构。
+- **严禁提交**：真实姓名、学校、公司、个人联系方式、聊天导出 JSON/MD、本地数据库 `*.db`、本机绝对用户名路径、API Key / Token（`sk-`、`gho_`、`ghp_` 等）。
+- **文档与代码一致**：没有真实运行结果与验证证据，不得宣称功能已完成；不要把 `TODO.md` 中 P0–P2 规划写成已上线能力。
+- **不复制 AGPL 或受限许可证代码**；本仓库采用 Apache-2.0。
 
 ---
 
 ## 修改流程
 
-1. 先确认问题属于已有设计问题，还是新问题；
-2. 新问题先带场景或反例；
-3. 代码改动保持小而可审查；
-4. 提交前运行相关测试；
-5. PR 描述写清：改了什么、为什么、怎么验证、还有什么风险。
+1. 先阅读相关包的源码与对应测试，确认现有实现再动笔。
+2. 改动保持小而清晰，避免顺手重构无关文件。
+3. 完成修改后运行构建与测试，报告改了什么、验证输出和已知风险。
+4. 涉及文档更新时，同步核对相对链接有效性及隐私扫描结果。

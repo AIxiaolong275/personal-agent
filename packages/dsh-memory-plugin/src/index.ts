@@ -6,7 +6,7 @@ import {
   OpenAICompatibleLlmClient,
   type EmbeddingProvider,
   type LlmClient,
-} from '@pa/memory-core';
+} from 'pa-memory-core';
 import { Config, configToDefaultPrefs, resolvePluginConfig, type PluginRawConfig } from './config.js';
 import { readCostMeterSnapshot, readHostDefaultModel } from './cost-meter-reader.js';
 import { resolveCredentialSecret } from './credentials-store.js';

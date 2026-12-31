@@ -5,7 +5,7 @@ import {
   NullEmbeddingProvider,
   OpenAICompatibleEmbeddingProvider,
   type EmbeddingProvider,
-} from '@pa/memory-core';
+} from 'pa-memory-core';
 
 export function getDshHomeDir(): string {
   return process.env.DSH_HOME || join(homedir(), '.dsh');

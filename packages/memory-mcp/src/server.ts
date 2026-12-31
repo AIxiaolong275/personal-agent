@@ -1,7 +1,7 @@
-import type { MemoryEngine, SessionSource } from '@pa/memory-core';
+import type { MemoryEngine, SessionSource } from 'pa-memory-core';
 
 export const MCP_SERVER_NAME = 'pa-memory';
-export const MCP_SERVER_VERSION = '0.2.1';
+export const MCP_SERVER_VERSION = '0.2.2';
 export const DEFAULT_PROTOCOL_VERSION = '2025-03-26';
 export const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2025-03-26', '2024-11-05']);
 

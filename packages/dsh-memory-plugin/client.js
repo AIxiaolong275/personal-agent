@@ -644,7 +644,7 @@
                   h('p', { className: 'pam-sub' }, '跨对话记忆浏览器 · 独立费用/额度统计 · 白盒可控')
                 )
               ),
-              h('span', { className: 'pam-pill pam-pill-ok' }, 'v0.2.1 · 本地 SQLite')
+                h('span', { className: 'pam-pill pam-pill-ok' }, 'v0.2.2 · 本地 SQLite')
             ),
             h('div', { className: 'pam-tabs' },
               tabs.map(function (pair) {

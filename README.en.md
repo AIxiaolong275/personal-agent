@@ -13,8 +13,8 @@
   <a href="https://www.npmjs.com/package/dsh-pa-memory"><img alt="npm dsh-pa-memory" src="https://img.shields.io/npm/v/dsh-pa-memory?label=dsh-pa-memory&color=4f46e5"></a>
   <a href="https://www.npmjs.com/package/pa-memory-mcp"><img alt="npm pa-memory-mcp" src="https://img.shields.io/npm/v/pa-memory-mcp?label=pa-memory-mcp&color=7c3aed"></a>
   <a href="https://www.npmjs.com/package/pa-memory-core"><img alt="npm pa-memory-core" src="https://img.shields.io/npm/v/pa-memory-core?label=pa-memory-core&color=0f766e"></a>
-  <img alt="Node.js >= 22.19" src="https://img.shields.io/badge/Node.js-%E2%89%A522.19-339933">
-  <img alt="DSH >= 0.4.0-rc.1" src="https://img.shields.io/badge/DSH-%E2%89%A50.4.0--rc.1-4f46e5">
+  <img alt="Node.js 22.19+" src="https://img.shields.io/badge/Node.js-%E2%89%A522.19-339933">
+  <img alt="DSH 0.4.0-rc.1+" src="https://img.shields.io/badge/DSH-%E2%89%A50.4.0--rc.1-4f46e5">
   <a href="LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/badge/License-Apache--2.0-blue"></a>
 </p>
 

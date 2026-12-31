@@ -1,0 +1,27 @@
+{
+  "name": "@pa/memory-mcp",
+  "version": "0.2.1",
+  "description": "Zero-dependency stdio MCP server exposing @pa/memory-core to Codex, Claude Code, and any MCP client sharing ~/.dsh/pa-memory/memory.db.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "pa-memory-mcp": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "dependencies": {
+    "@pa/memory-core": "file:../memory-core"
+  }
+}

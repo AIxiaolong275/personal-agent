@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "pa-memory": {
+      "command": "node",
+      "args": [
+        "/path/to/personal-agent/packages/memory-mcp/dist/cli.js",
+        "--source",
+        "claude_code"
+      ]
+    }
+  }
+}

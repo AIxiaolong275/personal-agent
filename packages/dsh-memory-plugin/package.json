@@ -1,0 +1,67 @@
+{
+  "name": "dsh-pa-memory",
+  "version": "0.2.1",
+  "description": "个人长期记忆插件：本地记住跨对话经历、项目定稿、关键数字口径与你的协作偏好；支持可视化浏览、搜索测试、联动 dsh-cost-meter 统计费用/额度（支持多厂商官方价与套餐）、凭据库安全填 Key 及永久遗忘。",
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "memory",
+    "long-term-memory",
+    "personal-agent",
+    "sqlite",
+    "fts5",
+    "cordis"
+  ],
+  "icon": "assets/icon.svg",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "client.js",
+    "assets",
+    "cordis.patch.yml",
+    "README.md",
+    "package.json"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=22.19.0",
+    "dsh": ">=0.4.0-rc.1 <0.5.0-0"
+  },
+  "dependencies": {
+    "@pa/memory-core": "file:../memory-core"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.0.0 <5.0.0-0",
+    "@deepseek-ai/dsh-home-paths": ">=0.4.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/dsh-llm": ">=0.4.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/dsh-system-prompt": ">=0.4.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.4.0-rc.1 <0.5.0-0",
+    "@deepseek-ai/schemastery": ">=3.18.3 <4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": { "optional": true },
+    "@deepseek-ai/dsh-home-paths": { "optional": true },
+    "@deepseek-ai/dsh-llm": { "optional": true },
+    "@deepseek-ai/dsh-system-prompt": { "optional": true },
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/schemastery": { "optional": true }
+  }
+}

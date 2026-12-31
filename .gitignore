@@ -34,3 +34,5 @@ bin/
 # Local screenshots
 /pa-*.png
 /pa-study-*.png
+dist-tests/
+*.tsbuildinfo

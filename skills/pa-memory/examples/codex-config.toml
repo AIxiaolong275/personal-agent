@@ -1,0 +1,13 @@
+# 粘贴到 ~/.codex/config.toml 中（Windows 路径建议使用正斜杠）
+
+[mcp_servers.pa_memory]
+command = "node"
+args = [
+  "/path/to/personal-agent/packages/memory-mcp/dist/cli.js",
+  "--source",
+  "codex"
+]
+
+# 可选：自定义记忆库目录（默认读取 PA_MEMORY_DIR 或 ~/.dsh/pa-memory）
+# [mcp_servers.pa_memory.env]
+# PA_MEMORY_DIR = "C:/Users/你的用户名/.dsh/pa-memory"

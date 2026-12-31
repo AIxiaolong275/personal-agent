@@ -1,0 +1,22 @@
+{
+  "name": "pa-memory-workspace",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "tsc -b packages/memory-core packages/dsh-memory-plugin packages/memory-mcp",
+    "typecheck": "tsc -b packages/memory-core packages/dsh-memory-plugin packages/memory-mcp --pretty",
+    "test": "node --test dist-tests/*.test.js",
+    "test:ts": "node --test tests/*.test.ts",
+    "smoke": "node scripts/smoke-test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

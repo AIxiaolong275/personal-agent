@@ -6,13 +6,15 @@
 
 ## 仓库定位
 
-**Personal Agent** 是一套本地优先、跨工具共享、白盒可审计的长期记忆与个人 Agent 模块套件（基于 **DSH 0.4+** 与标准 **MCP**）。
+**Personal Agent（PA）** 是长在 **DSH 0.4+** 与标准 **MCP** 之上的**模块化个人智能体升级套件**。完整蓝图、红线和模块优先级以 [`VISION.md`](VISION.md) 为准，当前进度以 [`TODO.md`](TODO.md) 为准。
 
-当前已实现并进入 Beta 实测的核心为**统一长期记忆系统**：
+**当前唯一已发布并进入 Beta 的模块**是 P0 的跨工具长期记忆系统（`pa-memory` v0.2.2）：
 - `pa-memory-core`：零运行时依赖的三层记忆引擎（Node 内置 `node:sqlite` + WAL + 中文 FTS5 + 可选 Embedding + Dreaming + 墓碑 + Markdown 镜像 + 导入器）。
 - `dsh-pa-memory`：DSH 0.4+ 原生插件（v0.2.2，含零构建 6 标签页 Web UI、凭据库读写、只读联动 `dsh-cost-meter`；发布包内置同版本内核）。
 - `pa-memory-mcp`：零依赖 stdio MCP Server（v0.2.2，兼容 newline-delimited JSON 与 `Content-Length`；发布包内置同版本内核）。
 - `skills/pa-memory`：面向 Codex / Claude Code 的通用记忆调用纪律 Skill 与配置模板。
+
+**不要把 Personal Agent 等同于记忆插件。** 除 `pa-memory` 外，深度思考增强、通用性格与弱模型行为矫正、多插件冲突调度治理、自由主线/项目空间/并发对话治理、主动任务、跨平台连接器、Intelligent UI/AI 原生办公等均为 P0–P2 的规划或设计方向，尚未发布；不得在文档或代码中写成已上线能力。README / VISION / TODO 的定位必须保持一致。
 
 ---
 
@@ -32,8 +34,9 @@
 │   └── cross-tool-setup.md   # 多端接入与 AI 自动安装提示词
 ├── scripts/                  # 本地冒烟脚本
 ├── tests/                    # Node 原生测试套件
-├── README.md / README.en.md  # 中英文旗舰入口文档
-└── TODO.md                   # 优先级路线图（含明确不做）
+├── README.md / README.en.md  # 中英文入口文档（当前已发布的长期记忆模块）
+├── VISION.md                 # Personal Agent 全局蓝图与定位（修改文档前必读）
+└── TODO.md                   # 优先级路线图（含评测、发布清单与明确不做）
 ```
 
 ---
@@ -82,3 +85,4 @@ npm run pack:release           # 生成 release/ 下三个可独立安装的 .tg
 2. 改动保持小而清晰，避免顺手重构无关文件。
 3. 完成修改后运行构建与测试，报告改了什么、验证输出和已知风险。
 4. 涉及文档更新时，同步核对相对链接有效性及隐私扫描结果。
+5. 涉及项目定位、路线图或 README / VISION / TODO 的修改：先读 `VISION.md` 与 `TODO.md`，复述理解并给出具体改法，等用户确认后再改、再推送；不得把 P0–P2 规划写成已上线。

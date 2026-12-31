@@ -5,8 +5,8 @@
 <h1 align="center">Personal Agent</h1>
 
 <p align="center">
-  <strong>One long-term memory for Claude Code, Codex, and DeepSeek Harness.</strong><br>
-  Local-first · One core · Shared across tools · Every claim traceable to the original words
+  <strong>Personal Agent — a modular personal-agent upgrade suite built on DSH 0.4+ and MCP</strong><br>
+  First published core foundation (Beta): cross-tool long-term memory <code>pa-memory</code> v0.2.2
 </p>
 
 <p align="center">
@@ -22,15 +22,17 @@
 
 ---
 
-Personal Agent is a local-first long-term memory system. Decisions, constraints, and lessons learned in DSH are still there when you switch to Claude Code or Codex — and vice versa. The DSH plugin and the MCP server are driven by the same core, `pa-memory-core` (each installable package bundles the same version), and read/write the same local SQLite store. No model vendor lock-in.
+Personal Agent is a modular personal-agent upgrade suite built on **DeepSeek Harness (DSH 0.4+) and standard MCP**. It aims to unify Chat (deep thinking and open discussion), Work (research, documents, office), Project (long-running multi-project follow-up), Code (coding and debugging), and proactive follow-up into one local-first, model-replaceable personal agent that can work with one person for years. It is not a small memory add-on for one chat window, nor is it a replacement for the agent runtime.
 
-What ships today (Beta): the DSH plugin `dsh-pa-memory`, the stdio MCP server `pa-memory-mcp`, and the shared core `pa-memory-core`. Automatic outbound redaction and privacy tiers are still on the roadmap; the real boundaries are listed under [Compatibility and limitations](#compatibility-and-limitations).
+The first published core foundation (Beta) is the cross-tool long-term memory module **`pa-memory` v0.2.2** (`pa-memory-core` / `dsh-pa-memory` / `pa-memory-mcp`): the DSH plugin and any stdio MCP-capable agent share one local memory store. Cross-vendor cloud and web connectors (ChatGPT / Google, etc.), the deep-thinking enhancement that lets DeepSeek think longer and from multiple angles, rich Markdown / Office experience, and the rest of the Personal Agent modules are still planned — see [Module map](#personal-agent-module-map) and [`VISION.md`](VISION.md). Planned capabilities are never presented as shipped.
 
-[Quick Start](#quick-start) · [Why](#why-personal-agent) · [Features](#features) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Privacy and Data](#privacy-and-data) · [FAQ](#faq) · [Development](#development) · [Roadmap](#roadmap) · [Community](#community)
+[Quick Start](#quick-start) · [Why memory first](#why-start-with-memory) · [Features](#features) · [How It Works](#how-it-works) · [Configuration](#configuration) · [Privacy and Data](#privacy-and-data) · [FAQ](#faq) · [Development](#development) · [Module map](#personal-agent-module-map) · [Community](#community)
 
 ---
 
 ## Quick Start
+
+> The installation and usage below cover the published P0 long-term memory module (`pa-memory` v0.2.2) only; the other modules are not released yet. For the full positioning, see [`VISION.md`](VISION.md).
 
 Requirements: **Node.js ≥ 22.19** (Node 24 recommended; uses built-in `node:sqlite`, no Python or C++ toolchain) and **DSH ≥ 0.4.0-rc.1** (not needed when you only use MCP).
 
@@ -64,7 +66,9 @@ For manual setup steps and troubleshooting, see [`docs/cross-tool-setup.md`](doc
 
 ---
 
-## Why Personal Agent
+## Why start with memory
+
+Long-term memory is Personal Agent's P0 first foundation module and currently the only published, installable one. It first answers whether an AI can genuinely remember a person across models, tools, and time; see the [Module map](#personal-agent-module-map) at the end for the full scope.
 
 - **One core, many clients.** The DSH plugin and the MCP server both run on `pa-memory-core`: the same storage, retrieval, Dreaming, and forgetting rules. Session sources differ; the memory store is the same.
 - **Verbatim turns are evidence; summaries are only an index.** Layer 0 keeps immutable raw turns (with `thinking` / `reasoning` blocks stripped). Distilled units bind real `[session:turn]` coordinates and speaker tags `U@` / `A@`, so unconfirmed assistant output never silently becomes a user decision.
@@ -313,13 +317,23 @@ npm run pack:release           # produce three standalone .tgz files in release/
 
 ---
 
-## Roadmap
+## Personal Agent module map
 
-The memory module is in Beta. Priorities (full list in [`TODO.md`](TODO.md)):
+Long-term memory is Personal Agent's P0 first foundation, not the whole product. See [`VISION.md`](VISION.md) for the complete blueprint, hard constraints, and evaluation approach, and [`TODO.md`](TODO.md) for the actionable list:
 
-- **P0**: automatic privacy redaction and three privacy tiers, old-store sensitive-data scanning; long-horizon real-usage tuning.
-- **P1**: plugin governance (scenario-based prompt/tool trimming), path-decoupled project spaces, low-cost prechecks and dedupe on top of `dsh-schedule`, cross-client session/project routing.
-- **P2**: objective behavior supervision with a three-state mode lock, lightweight DSH overlay widgets.
+| Priority / status | Module | Now and target |
+|---|---|---|
+| **Shipped v0.2.2 (Beta)** | **Unified long-term memory** `pa-memory` | Local SQLite, Layer 0 verbatim evidence, hot context, on-demand retrieval, Dreaming, tombstones, DSH plugin + MCP cross-tool sharing. Deeper attribution safeguards, multi-granular recall, and metric locks are still being built. |
+| **P0 (highest priority; partly planned)** | **Memory privacy sovereignty** | Outbound local redaction, local pseudonym/codename gateway (bidirectional, per-platform switches), `normal / local-only / off-the-record` privacy tiers, old-store scan and cleanup; a P0 hard requirement of unified long-term memory. |
+| **P1 (planned)** | **Deep-thinking enhancement** | Without changing model weights, a DSH thinking plugin + agent orchestration drives multi-angle decomposition, counter-arguments, evidence/tool verification, and independent review on complex problems; on-demand trigger under a total cost ceiling. |
+| **P1 (planned)** | **General personality & weak-model behavior correction + program-level supervision** | Configurable general framework for risk aversion, unauthorized overreach, blind certainty / fake completion / defensive filler, swaying under challenge, and dead loops; includes a three-state mode lock, timeout/exit-code checks, circuit breakers, and manual takeover. |
+| **P1 (planned)** | **Multi-plugin conflict scheduling governance** | Inventory prompts/tools/ordering; scenario-based dynamic trimming of tools and prompts; separate invisible background middleware from explicit tools; priority and mutual-exclusion arbitration; push host-level pieces upstream to DSH. |
+| **P1 (later-discussion addition)** | **Free threads + project spaces + concurrent dialogue governance** | Folder-free free threads; path-independent `project_id`; archive inactive projects and pause their scheduled checks; `subagent_fork` concurrency; ~93% context handoff; separation of final, process, and history documents. |
+| **P2 (planned)** | **Proactivity & background tasks** | Thin layer on DSH's native `dsh-schedule`: 0-token preflight, dedupe ledger, completion closure; distinguish casual mentions from confirmed tracking and research from authorized execution; offline persistence and recovery; explicit authorization for proactive actions; transparent execution. |
+| **P2 (planned)** | **Cross-platform connectors + multi-agent collaboration** | Multi-device cloud sync/backup; web connectors for ChatGPT Work, Gemini Task, and other web AIs so all vendors share one memory bidirectionally without manual transfer; DSH as a hub for external agents with goals, rounds, budgets, structured reports, isolated workdirs, and approval boundaries. |
+| **P2 (planned)** | **Intelligent UI + AI-native office + interaction surface** | On-demand interactive UI under scheduling and cost gates; rich Markdown + renderer/editor, Office export and viewer; draggable overlay widgets; acceptance based on real end-to-end UX. |
+
+> Except for the first row (`pa-memory` v0.2.2), every module above is planned or under design and is not shipped.
 
 ---
 
